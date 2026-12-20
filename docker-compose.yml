@@ -1,0 +1,126 @@
+services:
+
+  mysql:
+    image: mysql:8.0
+    container_name: de-c1w4-mysql
+    restart: unless-stopped
+
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: classicmodels
+
+    ports:
+      - "3306:3306"
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/init:/docker-entrypoint-initdb.d
+
+    networks:
+      - de-network
+
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: de-c1w4-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: recommendation_db
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    networks:
+      - de-network
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d recommendation_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+
+  localstack:
+    image: localstack/localstack:4.14.0
+    container_name: de-c1w4-localstack
+    restart: unless-stopped
+
+    ports:
+      - "4566:4566"
+
+    environment:
+      SERVICES: s3,sts
+      AWS_DEFAULT_REGION: us-east-1
+
+    volumes:
+      - localstack_data:/var/lib/localstack
+      - /var/run/docker.sock:/var/run/docker.sock
+
+    networks:
+      - de-network
+
+    healthcheck:
+      test: ["CMD", "awslocal", "sts", "get-caller-identity"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+
+  jupyter:
+    build:
+      context: ./jupyter
+      dockerfile: Dockerfile
+
+    container_name: de-c1w4-jupyter
+    restart: unless-stopped
+
+    ports:
+      - "8888:8888"
+
+    environment:
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: us-east-1
+
+    volumes:
+      - ./notebooks:/home/jovyan/work
+      - ./jobs:/home/jovyan/jobs
+
+    networks:
+      - de-network
+
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+      postgres:
+        condition: service_healthy
+
+      localstack:
+        condition: service_healthy
+
+
+volumes:
+  mysql_data:
+  postgres_data:
+  localstack_data:
+
+
+networks:
+  de-network:
+    driver: bridge
