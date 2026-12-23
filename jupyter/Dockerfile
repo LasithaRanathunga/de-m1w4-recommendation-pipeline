@@ -43,6 +43,6 @@ COPY spark-defaults.conf ${SPARK_HOME}/conf/spark-defaults.conf
 
 ENV PYTHONPATH="${SPARK_HOME}/python:${SPARK_HOME}/python/lib/py4j-0.10.9.9-src.zip"
 
-RUN pip install --no-cache-dir duckdb
+RUN pip install --no-cache-dir duckdb boto3 psycopg2-binary
 
 USER ${NB_UID}
