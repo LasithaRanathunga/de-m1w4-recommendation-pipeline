@@ -158,8 +158,8 @@ echo "  PostgreSQL embedding counts:"
 
 docker compose exec -T postgres \
     psql -U postgres -d recommendation_db \
-    -c "SELECT 'user_emb' AS table_name, COUNT(*) AS row_count, vector_dims(MAX(embedding)) AS vector_dimensions FROM user_emb UNION ALL SELECT 'item_emb', COUNT(*), vector_dims(MAX(embedding)) FROM item_emb;"
-
+    -c "SELECT 'user_emb' AS table_name, COUNT(*) AS row_count, vector_dims((SELECT embedding FROM user_emb LIMIT 1)) AS vector_dimensions UNION ALL SELECT 'item_emb', COUNT(*), vector_dims((SELECT embedding FROM item_emb LIMIT 1)) AS vector_dimensions FROM item_emb;"
+    
 
 echo ""
 echo "========================================"
