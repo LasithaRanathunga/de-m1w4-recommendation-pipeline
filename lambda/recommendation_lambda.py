@@ -100,11 +100,8 @@ def lambda_handler(event, context):
             "recommendations": recommendations,
         }
 
-        object_key = (
-            f"{S3_PREFIX}"
-            f"user_{user_id}/"
-            f"{recommendation_result['recommendation_id']}.json"
-        )
+        generated_at = datetime.fromisoformat(recommendation_result["generated_at"])
+        object_key = f"{S3_PREFIX}{generated_at:%Y/%m/%d/%H}/user_{user_id}_{recommendation_result['recommendation_id']}.json"
 
         s3.put_object(
             Bucket=S3_BUCKET,
