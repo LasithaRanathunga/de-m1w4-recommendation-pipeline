@@ -13,7 +13,7 @@ kinesis = boto3.client(
 )
 
 event = {
-    "user_id": 101,
+    "user_id": 103,
     "item_id": "S10_1678",
     "event_type": "rating",
     "rating": 5,
