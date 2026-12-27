@@ -4,6 +4,16 @@ terraform/*.tfstate
 terraform/*.tfstate.*
 terraform/crash.log
 
+# Lambda build artifacts
+lambda/package/
+lambda/recommendation_package/
+lambda/recommendation_lambda.zip
+lambda/postgres_query_test_lambda.zip
+lambda/postgres_test_lambda.zip
+lambda/s3_package/
+lambda/s3_test_lambda.zip
+lambda/test_lambda.zip
+
 # Python
 __pycache__/
 *.py[cod]
